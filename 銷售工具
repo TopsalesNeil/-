@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汽車銷售助理</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #13161b;
+    --surface2: #1c2029;
+    --border: #252a35;
+    --accent: #e8b84b;
+    --accent2: #4b8fe8;
+    --red: #e84b4b;
+    --green: #4be87a;
+    --text: #e8eaf0;
+    --text2: #8892a4;
+    --text3: #555f72;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+/* HEADER */
+header {
+display: flex; align-items: center; justify-content: space-between;
+padding: 18px 32px;
+border-bottom: 1px solid var(–border);
+background: var(–surface);
+position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: ‘Bebas Neue’, sans-serif; font-size: 28px; letter-spacing: 3px; color: var(–accent); }
+.logo span { color: var(–text2); font-size: 13px; font-family: ‘Noto Sans TC’; letter-spacing: 1px; margin-left: 10px; font-weight: 300; }
+
+/* TABS */
+.tabs { display: flex; gap: 4px; }
+.tab {
+padding: 8px 22px; border-radius: 6px; cursor: pointer;
+font-size: 13px; font-weight: 500; letter-spacing: 0.5px;
+border: 1px solid transparent; transition: all .2s;
+color: var(–text2);
+}
+.tab.active { background: var(–accent); color: #000; border-color: var(–accent); font-weight: 700; }
+.tab:not(.active):hover { border-color: var(–border); color: var(–text); }
+
+/* LAYOUT */
+.page { display: none; padding: 32px; max-width: 1100px; margin: 0 auto; }
+.page.active { display: block; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* SECTION TITLE */
+.section-title {
+font-family: ‘Bebas Neue’, sans-serif; font-size: 13px; letter-spacing: 3px;
+color: var(–accent); margin-bottom: 20px; text-transform: uppercase;
+display: flex; align-items: center; gap: 10px;
+}
+.section-title::after { content: ‘’; flex: 1; height: 1px; background: var(–border); }
+
+/* CARD */
+.card {
+background: var(–surface); border: 1px solid var(–border);
+border-radius: 12px; padding: 24px; margin-bottom: 20px;
+}
+.card-title { font-size: 13px; color: var(–text2); margin-bottom: 16px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* FORM */
+label { font-size: 12px; color: var(–text2); display: block; margin-bottom: 6px; letter-spacing: 0.5px; }
+input, select, textarea {
+width: 100%; background: var(–surface2); border: 1px solid var(–border);
+color: var(–text); border-radius: 8px; padding: 10px 14px;
+font-size: 14px; font-family: ‘Noto Sans TC’; outline: none; transition: border .2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(–accent); }
+select option { background: var(–surface2); }
+textarea { resize: vertical; min-height: 80px; }
+
+/* BUTTONS */
+.btn {
+padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 700;
+cursor: pointer; border: none; transition: all .2s; letter-spacing: 1px;
+font-family: ‘Noto Sans TC’;
+}
+.btn-primary { background: var(–accent); color: #000; }
+.btn-primary:hover { background: #f0c960; transform: translateY(-1px); }
+.btn-secondary { background: transparent; color: var(–text2); border: 1px solid var(–border); }
+.btn-secondary:hover { border-color: var(–accent); color: var(–accent); }
+.btn-danger { background: transparent; color: var(–red); border: 1px solid var(–red); font-size: 12px; padding: 6px 14px; }
+.btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* QUOTE PREVIEW */
+#quotePreview {
+display: none;
+background: var(–surface); border: 1px solid var(–accent);
+border-radius: 12px; padding: 32px; margin-top: 20px;
+animation: fadeIn .3s ease;
+}
+.quote-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+.quote-brand { font-family: ‘Bebas Neue’; font-size: 32px; color: var(–accent); letter-spacing: 4px; }
+.quote-meta { text-align: right; font-size: 12px; color: var(–text2); line-height: 1.8; }
+.quote-divider { height: 1px; background: var(–border); margin: 20px 0; }
+.quote-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid var(–border); }
+.quote-row:last-child { border-bottom: none; }
+.quote-row .label { color: var(–text2); }
+.quote-row .value { font-family: ‘DM Mono’; color: var(–text); }
+.quote-total {
+display: flex; justify-content: space-between; align-items: center;
+background: var(–surface2); border-radius: 8px; padding: 16px 20px; margin-top: 16px;
+}
+.quote-total .label { font-size: 14px; font-weight: 500; }
+.quote-total .value { font-family: ‘Bebas Neue’; font-size: 32px; color: var(–accent); letter-spacing: 2px; }
+.quote-note { font-size: 12px; color: var(–text3); margin-top: 16px; line-height: 1.7; }
+
+/* OPTIONS ITEM */
+.option-item {
+display: flex; align-items: center; justify-content: space-between;
+background: var(–surface2); border: 1px solid var(–border);
+border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+}
+.option-item .option-name { font-size: 14px; flex: 1; }
+.option-item .option-price { font-family: ‘DM Mono’; color: var(–accent); font-size: 13px; margin: 0 16px; }
+.add-option-row { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.add-option-row input { flex: 2; }
+.add-option-row input:last-of-type { flex: 1; }
+
+/* STATS */
+.stat-card {
+background: var(–surface); border: 1px solid var(–border);
+border-radius: 12px; padding: 20px 24px;
+}
+.stat-label { font-size: 11px; color: var(–text3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-family: ‘Bebas Neue’; font-size: 40px; letter-spacing: 2px; line-height: 1; }
+.stat-sub { font-size: 12px; color: var(–text2); margin-top: 4px; }
+.stat-green { color: var(–green); }
+.stat-red { color: var(–red); }
+.stat-yellow { color: var(–accent); }
+
+/* BAR CHART */
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding-top: 10px; }
+.bar-wrap { display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; }
+.bar {
+width: 100%; border-radius: 4px 4px 0 0;
+background: linear-gradient(180deg, var(–accent) 0%, #b5882a 100%);
+transition: height .6s cubic-bezier(.34,1.56,.64,1);
+min-height: 4px; cursor: pointer; position: relative;
+}
+.bar.current { background: linear-gradient(180deg, var(–accent2) 0%, #2a5eb5 100%); }
+.bar:hover::after {
+content: attr(data-val);
+position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
+background: var(–surface2); border: 1px solid var(–border);
+padding: 2px 8px; border-radius: 4px; font-size: 11px; white-space: nowrap;
+font-family: ‘DM Mono’; color: var(–accent);
+}
+.bar-label { font-size: 10px; color: var(–text3); margin-top: 6px; }
+
+/* DEALS TABLE */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(–text3); font-weight: 400; padding: 8px 12px; border-bottom: 1px solid var(–border); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+td { padding: 10px 12px; border-bottom: 1px solid var(–border); color: var(–text); }
+tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.badge-green { background: rgba(75,232,122,.12); color: var(–green); }
+.badge-yellow { background: rgba(232,184,75,.12); color: var(–accent); }
+.badge-red { background: rgba(232,75,75,.12); color: var(–red); }
+
+/* ADD DEAL */
+.add-deal-form {
+display: none; background: var(–surface2); border: 1px solid var(–border);
+border-radius: 10px; padding: 20px; margin-top: 16px;
+animation: fadeIn .2s ease;
+}
+.add-deal-form.show { display: block; }
+
+.mono { font-family: ‘DM Mono’; }
+.text-accent { color: var(–accent); }
+.mt8 { margin-top: 8px; }
+.mt16 { margin-top: 16px; }
+
+@media (max-width: 680px) {
+header { padding: 14px 16px; }
+.page { padding: 16px; }
+.grid-2, .grid-3 { grid-template-columns: 1fr; }
+.logo span { display: none; }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+  <div class="logo">AUTOMAX <span>業務助理系統</span></div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('quote')">報價單</div>
+    <div class="tab" onclick="switchTab('dashboard')">業績分析</div>
+  </div>
+</header>
+
+<!-- ===== QUOTE PAGE ===== -->
+
+<div class="page active" id="quotePage">
+
+  <div class="section-title">車輛資訊</div>
+  <div class="card">
+    <div class="grid-3">
+      <div>
+        <label>客戶姓名</label>
+        <input type="text" id="clientName" placeholder="王小明" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>聯絡電話</label>
+        <input type="text" id="clientPhone" placeholder="0912-345-678" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>報價日期</label>
+        <input type="date" id="quoteDate" oninput="updatePreview()">
+      </div>
+    </div>
+    <div class="grid-3 mt16">
+      <div>
+        <label>品牌</label>
+        <select id="carBrand" onchange="updateModels()">
+          <option value="">選擇品牌</option>
+          <option>Toyota</option>
+          <option>Honda</option>
+          <option>Mazda</option>
+          <option>Hyundai</option>
+          <option>BMW</option>
+          <option>Benz</option>
+          <option>Ford</option>
+          <option>Nissan</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div>
+        <label>車款</label>
+        <input type="text" id="carModel" placeholder="例：Corolla Cross" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>年份</label>
+        <select id="carYear" onchange="updatePreview()">
+          <option>2026</option><option>2025</option><option>2024</option><option>2023</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3 mt16">
+      <div>
+        <label>顏色</label>
+        <input type="text" id="carColor" placeholder="珍珠白" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>車型 / 規格</label>
+        <input type="text" id="carTrim" placeholder="旗艦版 2.0L" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>建議售價 (NT$)</label>
+        <input type="number" id="msrp" placeholder="1,280,000" oninput="updatePreview()">
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">選配與費用</div>
+  <div class="card">
+    <div class="card-title">加選配備</div>
+    <div id="optionsList"></div>
+    <div class="add-option-row">
+      <input type="text" id="newOptionName" placeholder="配備名稱（如：全景天窗）">
+      <input type="number" id="newOptionPrice" placeholder="金額">
+      <button class="btn btn-secondary" onclick="addOption()">＋ 新增</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="grid-3">
+      <div>
+        <label>優惠折扣 (NT$)</label>
+        <input type="number" id="discount" placeholder="0" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>首期款 (NT$)</label>
+        <input type="number" id="downPayment" placeholder="0" oninput="updatePreview()">
+      </div>
+      <div>
+        <label>貸款期數（月）</label>
+        <select id="loanMonths" onchange="updatePreview()">
+          <option value="0">不貸款</option>
+          <option value="12">12 個月</option>
+          <option value="24">24 個月</option>
+          <option value="36">36 個月</option>
+          <option value="48">48 個月</option>
+          <option value="60">60 個月</option>
+          <option value="84">84 個月</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt16">
+      <label>備註說明</label>
+      <textarea id="notes" placeholder="例：含三年保固、免費到府交車..." oninput="updatePreview()"></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearForm()">清除</button>
+      <button class="btn btn-primary" onclick="generateQuote()">產生報價單 →</button>
+    </div>
+  </div>
+
+  <!-- QUOTE PREVIEW -->
+
+  <div id="quotePreview">
+    <div class="quote-header">
+      <div>
+        <div class="quote-brand">AUTOMAX</div>
+        <div style="font-size:12px; color:var(--text2); margin-top:4px;">專業汽車銷售報價單</div>
+      </div>
+      <div class="quote-meta">
+        <div id="pv-date"></div>
+        <div id="pv-client"></div>
+        <div id="pv-phone"></div>
+        <div style="margin-top:6px; color:var(--accent); font-family:'DM Mono'; font-size:11px;" id="pv-quoteno"></div>
+      </div>
+    </div>
+    <div class="quote-divider"></div>
+    <div id="pv-rows"></div>
+    <div class="quote-total">
+      <div class="label">成交總價</div>
+      <div class="value" id="pv-total">NT$ 0</div>
+    </div>
+    <div id="pv-loan" style="margin-top:12px; display:none;"
+      class="card" style="background:var(--surface2);">
+    </div>
+    <div class="quote-note" id="pv-notes"></div>
+    <div class="btn-row mt16">
+      <button class="btn btn-secondary" onclick="printQuote()">列印 / 匯出 PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+
+<div class="page" id="dashboardPage">
+
+  <div class="section-title">本月業績總覽</div>
+  <div class="grid-3" style="margin-bottom:20px;">
+    <div class="stat-card">
+      <div class="stat-label">本月成交</div>
+      <div class="stat-value stat-yellow" id="stat-deals">0</div>
+      <div class="stat-sub">輛</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">本月營業額</div>
+      <div class="stat-value stat-green" id="stat-revenue">0</div>
+      <div class="stat-sub">萬元</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">成交率</div>
+      <div class="stat-value stat-yellow" id="stat-rate">0%</div>
+      <div class="stat-sub" id="stat-leads">來客數: 0</div>
+    </div>
+  </div>
+
+  <div class="section-title">月度趨勢</div>
+  <div class="card">
+    <div class="card-title">近 6 個月成交量</div>
+    <div class="bar-chart" id="barChart"></div>
+    <div style="display:flex; gap:16px; margin-top:16px; font-size:11px; color:var(--text3);">
+      <span>■ <span style="color:var(--accent)">歷史月份</span></span>
+      <span>■ <span style="color:var(--accent2)">本月</span></span>
+    </div>
+  </div>
+
+  <div class="section-title">成交記錄</div>
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div class="card-title" style="margin:0;">交易明細</div>
+      <button class="btn btn-primary" onclick="toggleAddDeal()">＋ 新增成交</button>
+    </div>
+
+```
+<div class="add-deal-form" id="addDealForm">
+  <div class="grid-3">
+    <div>
+      <label>客戶姓名</label>
+      <input type="text" id="d-client" placeholder="客戶姓名">
+    </div>
+    <div>
+      <label>車款</label>
+      <input type="text" id="d-car" placeholder="品牌 + 車款">
+    </div>
+    <div>
+      <label>成交金額 (萬)</label>
+      <input type="number" id="d-amount" placeholder="128">
+    </div>
+  </div>
+  <div class="grid-3 mt8">
+    <div>
+      <label>狀態</label>
+      <select id="d-status">
+        <option value="成交">成交</option>
+        <option value="待簽約">待簽約</option>
+        <option value="議價中">議價中</option>
+      </select>
+    </div>
+    <div>
+      <label>日期</label>
+      <input type="date" id="d-date">
+    </div>
+    <div style="display:flex; align-items:flex-end;">
+      <button class="btn btn-primary" style="width:100%" onclick="addDeal()">確認新增</button>
+    </div>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>日期</th><th>客戶</th><th>車款</th><th>成交金額</th><th>狀態</th><th></th>
+    </tr>
+  </thead>
+  <tbody id="dealsTable"></tbody>
+</table>
+```
+
+  </div>
+</div>
+
+<script>
+// ===== GLOBAL STATE =====
+let options = [];
+let deals = [];
+
+// ===== INIT =====
+document.getElementById('quoteDate').value = new Date().toISOString().split('T')[0];
+document.getElementById('d-date').value = new Date().toISOString().split('T')[0];
+
+// Seed data
+deals = [
+  { client:'陳先生', car:'Toyota Corolla Cross', amount:89, status:'成交', date:'2025-03-05' },
+  { client:'林小姐', car:'Mazda CX-5', amount:126, status:'成交', date:'2025-03-08' },
+  { client:'王先生', car:'Honda CR-V', amount:112, status:'待簽約', date:'2025-03-12' },
+  { client:'吳小姐', car:'Hyundai Tucson', amount:98, status:'成交', date:'2025-03-15' },
+  { client:'黃先生', car:'BMW 3 Series', amount:220, status:'議價中', date:'2025-03-18' },
+];
+renderDeals();
+renderStats();
+renderBarChart();
+
+// ===== TAB =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(tab + 'Page').classList.add('active');
+  if(tab === 'dashboard') { renderStats(); renderBarChart(); }
+}
+
+// ===== QUOTE =====
+function addOption() {
+  const name = document.getElementById('newOptionName').value.trim();
+  const price = parseInt(document.getElementById('newOptionPrice').value) || 0;
+  if (!name) return;
+  options.push({ name, price });
+  document.getElementById('newOptionName').value = '';
+  document.getElementById('newOptionPrice').value = '';
+  renderOptions();
+  updatePreview();
+}
+
+function removeOption(i) {
+  options.splice(i, 1);
+  renderOptions();
+  updatePreview();
+}
+
+function renderOptions() {
+  const el = document.getElementById('optionsList');
+  el.innerHTML = options.map((o, i) => `
+    <div class="option-item">
+      <span class="option-name">${o.name}</span>
+      <span class="option-price">＋ NT$ ${o.price.toLocaleString()}</span>
+      <button class="btn btn-danger" onclick="removeOption(${i})">移除</button>
+    </div>
+  `).join('');
+}
+
+function calcTotal() {
+  const msrp = parseInt(document.getElementById('msrp').value) || 0;
+  const discount = parseInt(document.getElementById('discount').value) || 0;
+  const optTotal = options.reduce((s, o) => s + o.price, 0);
+  return msrp + optTotal - discount;
+}
+
+function updatePreview() {}
+
+function generateQuote() {
+  const client = document.getElementById('clientName').value || '—';
+  const phone = document.getElementById('clientPhone').value || '—';
+  const date = document.getElementById('quoteDate').value;
+  const brand = document.getElementById('carBrand').value || '';
+  const model = document.getElementById('carModel').value || '—';
+  const year = document.getElementById('carYear').value;
+  const color = document.getElementById('carColor').value || '—';
+  const trim = document.getElementById('carTrim').value || '—';
+  const msrp = parseInt(document.getElementById('msrp').value) || 0;
+  const discount = parseInt(document.getElementById('discount').value) || 0;
+  const downPayment = parseInt(document.getElementById('downPayment').value) || 0;
+  const loanMonths = parseInt(document.getElementById('loanMonths').value) || 0;
+  const notes = document.getElementById('notes').value;
+  const total = calcTotal();
+
+  document.getElementById('pv-date').textContent = '報價日期：' + (date || '—');
+  document.getElementById('pv-client').textContent = '客戶：' + client;
+  document.getElementById('pv-phone').textContent = '電話：' + phone;
+  document.getElementById('pv-quoteno').textContent = 'QUO-' + Date.now().toString().slice(-8);
+
+  let rows = `
+    <div class="quote-row"><span class="label">車輛</span><span class="value">${year} ${brand} ${model} ${trim}</span></div>
+    <div class="quote-row"><span class="label">顏色</span><span class="value">${color}</span></div>
+    <div class="quote-row"><span class="label">建議售價</span><span class="value">NT$ ${msrp.toLocaleString()}</span></div>
+  `;
+  options.forEach(o => {
+    rows += `<div class="quote-row"><span class="label">＋ ${o.name}</span><span class="value">NT$ ${o.price.toLocaleString()}</span></div>`;
+  });
+  if (discount > 0) {
+    rows += `<div class="quote-row"><span class="label" style="color:var(--green)">優惠折扣</span><span class="value" style="color:var(--green)">－ NT$ ${discount.toLocaleString()}</span></div>`;
+  }
+  document.getElementById('pv-rows').innerHTML = rows;
+  document.getElementById('pv-total').textContent = 'NT$ ' + total.toLocaleString();
+
+  const loanEl = document.getElementById('pv-loan');
+  if (loanMonths > 0) {
+    const financed = total - downPayment;
+    const monthly = Math.ceil(financed / loanMonths);
+    loanEl.style.display = 'block';
+    loanEl.innerHTML = `
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; font-size:13px;">
+        <div><div style="color:var(--text3); font-size:11px; margin-bottom:4px;">頭期款</div><div class="mono text-accent">NT$ ${downPayment.toLocaleString()}</div></div>
+        <div><div style="color:var(--text3); font-size:11px; margin-bottom:4px;">貸款期數</div><div class="mono text-accent">${loanMonths} 個月</div></div>
+        <div><div style="color:var(--text3); font-size:11px; margin-bottom:4px;">每月估算</div><div class="mono text-accent">NT$ ${monthly.toLocaleString()}</div></div>
+      </div>
+    `;
+  } else {
+    loanEl.style.display = 'none';
+  }
+
+  document.getElementById('pv-notes').textContent = notes ? '＊ ' + notes : '';
+  document.getElementById('quotePreview').style.display = 'block';
+  document.getElementById('quotePreview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function clearForm() {
+  document.querySelectorAll('#quotePage input, #quotePage select, #quotePage textarea').forEach(el => {
+    if (el.type === 'date') el.value = new Date().toISOString().split('T')[0];
+    else if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else el.value = '';
+  });
+  options = [];
+  renderOptions();
+  document.getElementById('quotePreview').style.display = 'none';
+}
+
+function printQuote() { window.print(); }
+
+// ===== DASHBOARD =====
+function toggleAddDeal() {
+  document.getElementById('addDealForm').classList.toggle('show');
+}
+
+function addDeal() {
+  const client = document.getElementById('d-client').value.trim();
+  const car = document.getElementById('d-car').value.trim();
+  const amount = parseFloat(document.getElementById('d-amount').value) || 0;
+  const status = document.getElementById('d-status').value;
+  const date = document.getElementById('d-date').value;
+  if (!client || !car) return;
+  deals.unshift({ client, car, amount, status, date });
+  document.getElementById('d-client').value = '';
+  document.getElementById('d-car').value = '';
+  document.getElementById('d-amount').value = '';
+  document.getElementById('addDealForm').classList.remove('show');
+  renderDeals();
+  renderStats();
+  renderBarChart();
+}
+
+function removeDeal(i) {
+  deals.splice(i, 1);
+  renderDeals();
+  renderStats();
+  renderBarChart();
+}
+
+function renderDeals() {
+  const statusClass = { '成交':'badge-green', '待簽約':'badge-yellow', '議價中':'badge-red' };
+  document.getElementById('dealsTable').innerHTML = deals.map((d, i) => `
+    <tr>
+      <td>${d.date}</td>
+      <td>${d.client}</td>
+      <td>${d.car}</td>
+      <td class="mono text-accent">${d.amount} 萬</td>
+      <td><span class="badge ${statusClass[d.status] || 'badge-yellow'}">${d.status}</span></td>
+      <td><button class="btn btn-danger" onclick="removeDeal(${i})">刪除</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderStats() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthly = deals.filter(d => d.status === '成交' && d.date.startsWith(thisMonth));
+  const total = monthly.reduce((s, d) => s + d.amount, 0);
+  const allThisMonth = deals.filter(d => d.date.startsWith(thisMonth));
+  const rate = allThisMonth.length ? Math.round((monthly.length / allThisMonth.length) * 100) : 0;
+
+  document.getElementById('stat-deals').textContent = monthly.length;
+  document.getElementById('stat-revenue').textContent = total.toFixed(0);
+  document.getElementById('stat-rate').textContent = rate + '%';
+  document.getElementById('stat-leads').textContent = '來客數: ' + allThisMonth.length;
+}
+
+function renderBarChart() {
+  const now = new Date();
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const label = `${d.getMonth()+1}月`;
+    const count = deals.filter(d2 => d2.status === '成交' && d2.date.startsWith(key)).length;
+    months.push({ key, label, count, isCurrent: i === 0 });
+  }
+  const max = Math.max(...months.map(m => m.count), 1);
+  document.getElementById('barChart').innerHTML = months.map(m => `
+    <div class="bar-wrap">
+      <div class="bar${m.isCurrent ? ' current' : ''}"
+        style="height:${(m.count / max * 100)}%"
+        data-val="${m.count} 輛"></div>
+      <div class="bar-label">${m.label}</div>
+    </div>
+  `).join('');
+}
+</script>
+
+</body>
+</html>
